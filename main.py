@@ -124,76 +124,99 @@ def Editar():
     #Esta funcion es para editar a algun hermano. Tanto sus disponibilidades como el comentario que tiene y se mando el mensaje o no
     # OJO. Todo va a cambiar de forma 'imaginaria' hasta que se ponga actualizar. Si no no habrán cambios reales
 
-    nombre = input("Nombre: ").lower()
+    while True:
+        cmd("cls")
+        print("+--------------------------------+")
+        print("+       Editando hermanos        +")
+        print("+          0 para salir          +")        
+        print("+--------------------------------+")
 
-    info = CargarInfo()
+        nombre = input("Nombre del hermano: ").lower()
 
-    for i in info:
+        info = CargarInfo()
 
-        if i['Nombre'] == nombre:
+        guardado = False
+
+        if nombre == "0":
+            break
+
+        for i in info:
+
+            if i['Nombre'] == nombre:
 
 
-            while True:
-                cmd("cls")
-                print(f"""
-                      {i["Nombre"]}   
-                    +------------------+
-                    +   EDITANDO A     +
-                    +----------+-------+
-                    +  Tardes  |  1    +
-                    +  Mañanas |  2    +
-                    +  Coment. |  3    +
-                    +  Actuali.|  4    +
-                    +  Leer    |  5    +
-                    +  Mens.   |  6    +
-                    +  Salir   |  7    +
-                    +----------+-------+                                    
-                    """)
-                
-                try:
-                    x = int(input(": "))
-
-                    match x:
-
-                        case 1:
+                while True:
+                    
+                    print(f"""
                             
-                            i["Tarde"] = SepararDias(input("Dias en las tardes: ").lower())
-                            print("Dias en las tardes actualizado!")
-                        
-                        case 2: 
+                    
+                            EDITANDO A 
+                            {i["Nombre"]}   
+                        +----------+-------+
+                        +  Tardes  |  1    +
+                        +  Mañanas |  2    +
+                        +  Coment. |  3    +
+                        +  Actuali.|  4    +
+                        +  Leer    |  5    +
+                        +  Mens.   |  6    +
+                        +  Salir   |  7    +
+                        +----------+-------+                                    
+                        """)
+                    
+                    try:
+                        x = int(input(": "))
 
-                            i["Manana"] = SepararDias(input("Dias en las mañanas: ").lower())
-                            print("Dias en las mañanas actualizado!")
-                        
-                        case 3:
+                        match x:
+                            #Por ahora no se ha implementado la modalidad de agregar o quitar dias en las disponibilidades
+                            #por lo que si quieres agregar una disponibilidad, escribe viernes. Pero si quieres sumar
+                            #por ejemplo que ya este el viernes y ahora se pueda sabado tambien, tienes que escribir viernes, sabado
 
-                            i["Comentario"] = input("Comentario: ")
-                            print("Comentario actualizado!")
+                            case 1:
+                                print(f"Tardes actuales: {i['Tarde']}")
+                                i["Tarde"] = SepararDias(input("Nueva lista dias en la tarde: ").lower())
+                                print("Dias en las tardes actualizado!")
+                            
+                            case 2: 
+                                
+                                print(f"Mañanas actuales: {i['Manana']}")
+                                i["Manana"] = SepararDias(input("Nueva lista en la mañana: ").lower())
+                                print("Dias en las mañanas actualizado!")
+                            
+                            case 3:
 
-                        case 4:
-                            Actualizar(info)
+                                i["Comentario"] = input("Comentario: ")
+                                print("Comentario actualizado!")
 
-                        case 5:
-                            LeerHermano(Hermano.from_dict(i))
+                            case 4:
+                                Actualizar(info)
+                                guardado = True
 
-                        case 6:
-                            if input("Se mando? s/n: ").lower() == "s":
-                                print("Si se mando. Guardado")
+                            case 5:
+                                LeerHermano(Hermano.from_dict(i))
 
-                                i["Mensaje"] = True
+                            case 6:
+                                if input("Se mando? s/n: ").lower() == "s":
+                                    print("Si se mando. Guardado")
 
-                            else:
+                                    i["Mensaje"] = True
 
-                                print("No se mando. Guardado")
+                                else:
 
-                                i["Mensaje"] = False
+                                    print("No se mando. Guardado")
 
-                            Actualizar(info)
-                        case 7:
-                            break
-                except ValueError:
-                    print("Cuidado con los valores")
-                input("")
+                                    i["Mensaje"] = False
+
+                                Actualizar(info)
+                            case 7:
+
+                                if guardado == False:
+                                    if(input("Desea guardar los cambios? (s/n)").lower() == "s" ):
+                                        Actualizar(info)
+
+                                break
+                    except ValueError:
+                        print("Cuidado con los valores")
+                
 
 
 def LeerHermano(persona:Hermano):
@@ -367,8 +390,8 @@ def Mensaje(Buscar:Hermano, mes:str):
     f"Hola, estamos confirmando su disponibilidad para el mes de {mes}. "
     f"Usted nos dijo que {('podía los ' + ', '.join(Buscar.rMañana())) if len(str(Buscar.rMañana()[0])) > 0 else 'no podía'} en las mañanas, "
     f"y que {('podía los ' + ', '.join(Buscar.rTarde())) if len(Buscar.rTarde()[0]) > 0 else 'no podía'} en las tardes. "
-    f"{'Nos agregó el comentario de: ' + Buscar.rComentario() if len(Buscar.rComentario()) != 0 else ''} "
-    "Confirmar si mantendrá esta disponibilidad o la cambiará. *Si no responde a este mensaje vamos a asumir que la mantiene.*"
+    "Confirmar si mantendrá esta disponibilidad o la cambiará. De antemano se le agradece su buena disposición."
+    "*Si no responde a este mensaje vamos a asumir que la mantiene.*"
     )
 
     print(mensaje)
